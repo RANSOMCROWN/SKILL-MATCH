@@ -1,0 +1,18 @@
+{
+  "name": "skillmatch-ai",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "firebase-admin": "^14.6.0",
+    "googleapis": "^191.0.0",
+    "pdf-parse": "^2.4.5"
+  }
+}

@@ -1,0 +1,50 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'full_name',
+          'education',
+          'experience',
+          'skills',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!request.resource.data.keys().hasAny(['full_name']) || request.resource.data.full_name is string)
+        && (!request.resource.data.keys().hasAny(['education']) || request.resource.data.education is string)
+        && (!request.resource.data.keys().hasAny(['experience']) || request.resource.data.experience is string)
+        && (!request.resource.data.keys().hasAny(['skills']) || request.resource.data.skills is list);
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'full_name',
+          'education',
+          'experience',
+          'skills',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.full_name is string
+        && request.resource.data.education is string
+        && request.resource.data.experience is string
+        && request.resource.data.skills is list;
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      match /applications/{jobId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

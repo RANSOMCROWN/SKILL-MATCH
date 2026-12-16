@@ -1,5 +1,4 @@
 const readPayload = require("../lib/payload");
-const { PDFParse } = require("pdf-parse");
 const { jobs } = require("../data/jobs");
 
 const skillCatalog = [
@@ -54,12 +53,14 @@ async function extractPdf(base64Pdf) {
   if (buffer.length > 4 * 1024 * 1024) throw new Error("PDF exceeds the 4 MB limit");
   if (buffer.subarray(0, 4).toString() !== "%PDF") throw new Error("Invalid PDF file");
 
-  const parser = new PDFParse({ data: buffer });
+  // unpdf ships a serverless build of PDF.js that needs no native canvas package.
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const pdf = await getDocumentProxy(new Uint8Array(buffer));
   try {
-    const result = await parser.getText();
-    return result.text || "";
+    const { text } = await extractText(pdf, { mergePages: true });
+    return text || "";
   } finally {
-    await parser.destroy();
+    await pdf.loadingTask.destroy();
   }
 }
 

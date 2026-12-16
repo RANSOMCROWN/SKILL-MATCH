@@ -424,7 +424,10 @@ module.exports = async (req, res) => {
     } catch (error) {
       oauthLog(stage, "failed", error);
       const status = /Login is required|Invalid or expired login/.test(error.message) ? 401 : 503;
-      return sendJson(res, status, { error: "Sign in again or check the server configuration." });
+      // Show only our own fixed messages or a short error code, never provider details or secrets.
+      const ours = /^(Login is required|Firebase |Google OAuth is not|GMAIL_\w+ is not|Failed to parse private key)/;
+      const reason = ours.test(error.message) ? error.message.split(":")[0] : String(error.code || error.name);
+      return sendJson(res, status, { error: `Gmail setup failed at "${stage}": ${reason}` });
     }
   }
 
